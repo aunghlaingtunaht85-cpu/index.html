@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ခရီးစဉ် မှတ်တမ်း - Login</title>
+<style>
+  :root {
+    --primary: #1a56db;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --border: #cbd5e1;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --auto-bg: #e0f2fe;
+    --auto-border: #bae6fd;
+    --auto-text: #0369a1;
+    --btn-green: #10b981;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Pyidaungsu", "Myanmar Text", "Segoe UI", sans-serif; }
+  body { background-color: #f1f5f9; color: var(--text-main); padding: 20px; }
+  
+  .hidden { display: none !important; }
+
+  /* ===== Login Screen ===== */
+  .login-wrap { display: flex; align-items: center; justify-content: center; min-height: 80vh; }
+  .login-box {
+    background: var(--card-bg); padding: 36px 40px; border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px;
+  }
+  .login-box h1 { font-size: 22px; color: var(--primary); margin-bottom: 6px; text-align: center; }
+  .login-box p { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 24px; }
+  .login-box .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .login-box label { font-size: 13px; font-weight: bold; }
+  .login-box input { padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; outline: none; }
+  .login-box input:focus { border-color: var(--primary); }
+  .login-box button {
+    width: 100%; padding: 11px; background: var(--primary); color: white;
+    border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer;
+  }
+  .login-box button:hover { background: #1547b8; }
+  .login-error { color: var(--danger); font-size: 13px; text-align: center; margin-top: 10px; }
+
+  /* ===== App Layout ===== */
+  .layout { display: flex; gap: 20px; max-width: 1400px; margin: 0 auto; align-items: flex-start; }
+  .form-panel { flex: 1; background: var(--card-bg); border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 24px; max-width: 600px; }
+  .table-panel { flex: 2; background: var(--card-bg); border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 24px; overflow-x: auto; }
+  
+  .header-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    max-width: 1400px; margin: 0 auto 20px; background: var(--card-bg);
+    padding: 14px 24px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  }
+  .header-bar h1 { font-size: 18px; color: var(--primary); }
+  .user-info { display: flex; align-items: center; gap: 14px; font-size: 13px; }
+  .role-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+  .role-admin { background: #dcfce7; color: #166534; }
+  .role-user  { background: #e0f2fe; color: #0369a1; }
+  .btn-logout { padding: 6px 14px; background: var(--danger); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; }
+
+  .top-line { height: 4px; background-color: var(--primary); margin-bottom: 20px; border-radius: 4px; }
+  .section-header { font-size: 16px; font-weight: bold; color: var(--primary); margin: 20px 0 12px 0; padding-bottom: 6px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.full-width { grid-column: 1 / -1; }
+  .field label { font-size: 13px; font-weight: bold; }
+  .field label .en { display: block; font-size: 11px; font-weight: normal; color: var(--text-muted); }
+  .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; outline: none; }
+  .field input:focus, .field select:focus { border-color: var(--primary); }
+  .field.auto-calc input { background-color: var(--auto-bg); border-color: var(--auto-border); color: var(--auto-text); font-weight: bold; }
+  
+  .btn { padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; border: none; }
+  .btn-save { background-color: var(--btn-green); color: white; width: 100%; margin-top: 20px; }
+
+  table { border-collapse: collapse; width: 100%; min-width: 2000px; font-size: 12px; }
+  th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th { background: #f1f5f9; color: var(--text-main); font-weight: bold; position: sticky; top: 0; }
+  tr:hover { background: #f8fafc; }
+  .actions button { padding: 4px 8px; font-size: 11px; border-radius: 4px; cursor: pointer; border: none; margin-right: 4px; }
+  .btn-del { background-color: #ef4444; color: white; }
+  .loading { text-align: center; padding: 20px; color: var(--text-muted); font-style: italic; }
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN SCREEN ========== -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-box">
+    <h1>🚢 ခရီးစဉ် မှတ်တမ်း</h1>
+    <p>Yadanar Win – Vessel Voyage System</p>
+    <form id="loginForm">
+      <div class="field">
+        <label>Username (အသုံးပြုသူအမည်)</label>
+        <input type="text" id="loginUser" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label>Password (စကားဝှက်)</label>
+        <input type="password" id="loginPass" required autocomplete="current-password">
+      </div>
+      <button type="submit" id="loginBtn">🔐 Login ဝင်ရန်</button>
+      <div id="loginError" class="login-error"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div id="appScreen" class="hidden">
+
+  <div class="header-bar">
+    <h1>🚢 ယဒနာဝင်း – ခရီးစဉ် မှတ်တမ်း</h1>
+    <div class="user-info">
+      <span id="welcomeText">မင်္ဂလာပါ</span>
+      <span id="roleBadge" class="role-badge">USER</span>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- Form Panel -->
+    <div class="form-panel" id="formPanel">
+      <div class="top-line"></div>
+      <form id="voyageForm">
+        <div class="section-header">🚢 ခရီးစဉ် အချက်အလက်</div>
+        <div class="form-grid">
+          <div class="field"><label>ခရီးစဉ်အမှတ် <span class="en">Voyage No</span></label><input type="text" name="VoyageNo" required></div>
+          <div class="field"><label>သင်္ဘောအမည် <span class="en">Vessel Name</span></label><input type="text" name="VesselName" required></div>
+          <div class="field"><label>တရားဝင် နံပါတ် <span class="en">Official Number</span></label><input type="number" name="OfficialNumber"></div>
+          <div class="field"><label>ခရီးစဉ် အမျိုးအစား <span class="en">Voyage Type</span></label>
+            <select name="VoyageType"><option value="အသွား">အသွား</option><option value="အပြန်">အပြန်</option></select>
+          </div>
+          <div class="field"><label>ကုန်တင်ဆိပ်ကမ်း <span class="en">Loading Port</span></label><input type="text" name="LoadingPort"></div>
+          <div class="field"><label>ကုန်ချဆိပ်ကမ်း <span class="en">Discharge Port</span></label><input type="text" name="DischargePort"></div>
+          <div class="field"><label>ကုန်အမျိုးအစား <span class="en">Cargo Type</span></label><input type="text" name="CargoType"></div>
+          <div class="field"><label>ကုန်တင်ပမာဏ (တန်) <span class="en">Cargo Quantity</span></label><input type="number" name="CargoQuantity" step="0.001"></div>
+          <div class="field full-width"><label>ကုန်အမှာ / ဖောက်သည် <span class="en">Cargo Description</span></label><input type="text" name="CargoDescription"></div>
+        </div>
+
+        <div class="section-header">📅 ဆိပ်ကမ်း / ရက်စွဲများ</div>
+        <div class="form-grid">
+          <div class="field"><label>ဆိပ်ကမ်းကပ်သည့်နေ့ <span class="en">Berthing Date</span></label><input type="date" name="BerthingDate"></div>
+          <div class="field"><label>ကုန်စတင်တင်သည့်နေ့ <span class="en">Cargo Start Date</span></label><input type="date" name="CargoStartDate"></div>
+          <div class="field"><label>ကုန်တင်ပြီးသည့်နေ့ <span class="en">Cargo Loading Complete Date</span></label><input type="date" name="CargoLoadingCompleteDate"></div>
+          <div class="field"><label>အဖွဲ့စုံစစ်ဆေးသည့်နေ့ <span class="en">Joint Inspection Date</span></label><input type="date" name="JointInspectionDate"></div>
+          <div class="field"><label>ထွက်ခွာခွင့်ရသည့်နေ့ <span class="en">Departure Clearance Date</span></label><input type="date" name="DepartureClearanceDate"></div>
+          <div class="field"><label>ဆိပ်ကမ်းမှထွက်သည့်နေ့ <span class="en">Actual Departure Date</span></label><input type="date" name="ActualDepartureDate"></div>
+          <div class="field"><label>ဆိပ်ကမ်းရောက်သည့်နေ့ <span class="en">Arrival Date</span></label><input type="date" name="ArrivalDate"></div>
+          <div class="field"><label>ကုန်စတင်ချသည့်နေ့ <span class="en">Cargo Discharge Start Date</span></label><input type="date" name="CargoDischargeStartDate"></div>
+          <div class="field"><label>ကုန်ချပြီးသည့်နေ့ <span class="en">Cargo Discharge Complete Date</span></label><input type="date" name="CargoDischargeCompleteDate"></div>
+          
+          <div class="field auto-calc"><label>ထွက်ခွာ/ဆိပ်ကပ် (ရက်) <span class="en">Sailing/Berthing Duration</span></label><input type="text" id="calcSailingBerthing" readonly></div>
+          <div class="field auto-calc"><label>ကုန်တင်ကြာချိန် (ရက်) <span class="en">Cargo Loading Duration</span></label><input type="text" id="calcLoadingDuration" readonly></div>
+          <div class="field auto-calc"><label>ကုန်ချကြာချိန် (ရက်) <span class="en">Cargo Discharge Duration</span></label><input type="text" id="calcDischargeDuration" readonly></div>
+          <div class="field auto-calc full-width"><label>ခရီးစဉ်တစ်ခုလုံး ကြာချိန် (ရက်) <span class="en">Total Voyage Duration</span></label><input type="text" id="calcTotalDuration" readonly></div>
+        </div>
+
+        <div class="section-header">⛽ လောင်စာဆီ မှတ်တမ်း</div>
+        <div class="form-grid">
+          <div class="field"><label>စတင်ဆီ ROB <span class="en">Starting ROB Fuel</span></label><input type="number" name="StartingROBFuel"></div>
+          <div class="field"><label>ဆီဖြည့် <span class="en">Fuel Refill Quantity</span></label><input type="number" name="FuelRefillQuantity"></div>
+          <div class="field"><label>ပြီးဆုံးဆီ ROB <span class="en">Ending ROB Fuel</span></label><input type="number" name="EndingROBFuel"></div>
+          <div class="field"><label>အင်ဂျင်ကြီး ဆီ <span class="en">Main Engine Fuel</span></label><input type="number" name="MainEngineFuelConsumption"></div>
+          <div class="field"><label>အင်ဂျင်နာရီ <span class="en">Main Engine Hours</span></label><input type="number" name="MainEngineHours" step="0.1"></div>
+          <div class="field auto-calc"><label>အင်ဂျင်ကြီးနှုန်း <span class="en">Main Engine Fuel Rate</span></label><input type="text" id="calcMERate" readonly></div>
+          <div class="field"><label>မီးစက် ဆီ <span class="en">Generator Fuel</span></label><input type="number" name="GeneratorFuelConsumption"></div>
+          <div class="field"><label>မီးစက် နာရီ <span class="en">Generator Hours</span></label><input type="number" name="GeneratorHours" step="0.1"></div>
+          <div class="field auto-calc"><label>မီးစက်နှုန်း <span class="en">Generator Fuel Rate</span></label><input type="text" id="calcGenRate" readonly></div>
+          <div class="field auto-calc"><label>စုစုပေါင်းဆီ <span class="en">Total Fuel Consumption</span></label><input type="text" id="calcTotalFuel" readonly></div>
+          <div class="field"><label>အခြားပေးဆီ <span class="en">Other Fuel Given</span></label><input type="number" name="OtherFuelGiven"></div>
+          <div class="field auto-calc"><label>လက်ကျန်ဆီ <span class="en">Remaining ROB Fuel</span></label><input type="text" id="calcRemainingROB" readonly></div>
+        </div>
+
+        <div class="section-header">👤 တာဝန်ရှိသူ / အခြေအနေ</div>
+        <div class="form-grid">
+          <div class="field"><label>ကပ္ပတိန် <span class="en">Master / Captain</span></label><input type="text" name="MasterCaptain"></div>
+          <div class="field"><label>မှတ်တမ်းတင်သူ <span class="en">Recorded By</span></label><input type="text" name="RecordedBy"></div>
+          <div class="field"><label>အခြေအနေ <span class="en">Status</span></label>
+            <select name="Status"><option value="ကုန်ချပြီးစီး">ကုန်ချပြီးစီး</option><option value="ကုန်တင်ပြီးစီး">ကုန်တင်ပြီးစီး</option><option value="ကျောက်ချ / ရပ်နား">ကျောက်ချ / ရပ်နား</option></select>
+          </div>
+          <div class="field full-width"><label>မှတ်ချက် <span class="en">Remarks</span></label><textarea name="Remarks" rows="2"></textarea></div>
+        </div>
+
+        <button type="submit" class="btn btn-save" id="btnSubmit">💾 သိမ်းဆည်းရန်</button>
+      </form>
+    </div>
+
+    <!-- Table Panel -->
+    <div class="table-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+        <h2 style="font-size:18px; color:var(--primary);">🚢 ခရီးစဉ် မှတ်တမ်းများ</h2>
+        <button onclick="loadData()" class="btn" style="background:#e2e8f0;">🔄 Refresh</button>
+      </div>
+      <div id="tableContainer">
+        <div class="loading">Data များ ရယူနေပါသည်...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ⚠️ သင့်ရဲ့ Deploy URL
+  const API_URL = "https://script.google.com/macros/s/AKfycbyyK3i0EeZH6xDZiAdKe2x4LA9iZYDv4_cxIAPtXHJ85idbruO7pumnotqMvbKrdFNKoQ/exec";
+
+  // ===== Session Storage =====
+  const TOKEN_KEY = 'yadanar_session_token';
+  const USER_KEY  = 'yadanar_session_user';
+
+  function saveLocalSession(token, user) {
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+  }
+  function getLocalToken() { return localStorage.getItem(TOKEN_KEY); }
+  function getLocalUser() {
+    try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch(e) { return null; }
+  }
+  function clearLocalSession() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+  }
+
+  // ===== Login =====
+  document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    const errBox = document.getElementById('loginError');
+    errBox.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'စစ်ဆေးနေပါသည်...';
+
+    const username = document.getElementById('loginUser').value.trim();
+    const password = document.getElementById('loginPass').value;
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'login', username: username, password: password })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        saveLocalSession(data.token, data.user);
+        showApp(data.user);
+      } else {
+        errBox.textContent = data.message || 'Login မအောင်မြင်ပါ။';
+      }
+    } catch (err) {
+      console.error(err);
+      errBox.textContent = 'ချိတ်ဆက်မှု မအောင်မြင်ပါ။ Internet (သို့) API URL ကို စစ်ဆေးပါ။';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🔐 Login ဝင်ရန်';
+    }
+  });
+
+  // ===== Data ဖတ်ခြင်း =====
+  async function loadData() {
+    const container = document.getElementById('tableContainer');
+    container.innerHTML = '<div class="loading">Data များ ရယူနေပါသည်...</div>';
+
+    const token = getLocalToken();
+    const user  = getLocalUser();
+    const isAdmin = user && user.Role === 'admin';
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'getData', token: token })
+      });
+      const result = await res.json();
+
+      if (!result.success) {
+        if (result.message === 'Unauthorized') {
+          alert('Session သက်တမ်းကုန်သွားပါပြီ။ ပြန် Login ဝင်ပါ။');
+          logout();
+        } else {
+          container.innerHTML = '<div class="loading" style="color:#ef4444;">' + (result.message || 'Data ရယူ၍ မရပါ') + '</div>';
+        }
+        return;
+      }
+
+      const data = result.data || [];
+      if (data.length === 0) {
+        container.innerHTML = '<div class="loading">မှတ်တမ်း မရှိသေးပါ။</div>';
+        return;
+      }
+
+      // Header နာမည်တွေကို တိုက်စစ်ပြီး ပြသခြင်း
+      let html = `<table><thead><tr>
+        <th>စဉ်</th><th>ခရီးစဉ်</th><th>သင်္ဘော</th><th>အမျိုးအစား</th>
+        <th>ဆိပ်ကမ်းကပ်</th><th>ဆိပ်ကမ်းထွက်</th>
+        <th>စုစုပေါင်းရက်</th><th>စုစုပေါင်းဆီ</th><th>လက်ကျန်</th>
+        <th>အခြေအနေ</th>${isAdmin ? '<th>Action</th>' : ''}
+      </tr></thead><tbody>`;
+
+      data.forEach((row, i) => {
+        const noVal = row['စဉ် (No)'] || row['စဉ်'] || i + 1;
+        html += `<tr>
+          <td>${noVal}</td>
+          <td>${row['ခရီးစဉ်အမှတ် (Voyage No)'] || row['ခရီးစဉ်အမှတ်'] || ''}</td>
+          <td><strong>${row['သင်္ဘောအမည် (Vessel Name)'] || row['သင်္ဘောအမည်'] || ''}</strong></td>
+          <td>${row['ခရီးစဉ် အမျိုးအစား (Voyage Type)'] || row['ခရီးစဉ် အမျိုးအစား'] || ''}</td>
+          <td>${row['ဆိပ်ကမ်းကပ်သည့်နေ့ (Berthing Date)'] || row['ဆိပ်ကမ်းကပ်သည့်နေ့'] || ''}</td>
+          <td>${row['ဆိပ်ကမ်းမှ စတင်ထွက်ခွာသည့်နေ့ (Actual Departure Date from Port)'] || row['ဆိပ်ကမ်းမှ စတင်ထွက်ခွာသည့်နေ့'] || ''}</td>
+          <td>${row['ခရီးစဉ်တစ်ခုလုံး ကြာချိန် (ရက်) (Total Voyage Duration) Days'] || row['ခရီးစဉ်တစ်ခုလုံး ကြာချိန်'] || ''}</td>
+          <td>${row['ခရီးစဉ် လောင်စာဆီ သုံးစွဲမှု ဂါလံ (Total Fuel Consumption) Gallon'] || row['စုစုပေါင်းဆီ'] || ''}</td>
+          <td>${row['လက်ကျန်ဆီ'] || ''}</td>
+          <td>${row['အခြေအနေ (Status)'] || row['အခြေအနေ'] || ''}</td>
+          ${isAdmin ? `<td class="actions"><button class="btn-del" onclick="deleteRecord('${noVal}')">Delete</button></td>` : ''}
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      container.innerHTML = html;
+
+    } catch (err) {
+      console.error(err);
+      container.innerHTML = '<div class="loading" style="color:#ef4444;">Data ရယူ၍ မရပါ။ API URL ကို စစ်ဆေးပါ။</div>';
+    }
+  }
+
+  // Data သိမ်းခြင်း၊ ဖျက်ခြင်း၊ Auto-Login စတဲ့ ကျန်တဲ့ Function တွေက အရင်အတိုင်းပဲ ထားလိုက်ပါ။ 
+  // (အကယ်၍ သင့်မှာ အရင်ကုဒ်တွေ ရှိသေးရင် အဲဒီအတိုင်း ဆက်သုံးနိုင်ပါတယ်)
+
+  function showApp(user) {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.remove('hidden');
+    document.getElementById('welcomeText').textContent = 'မင်္ဂလာပါ၊ ' + (user.Name || user.Username);
+    const badge = document.getElementById('roleBadge');
+    badge.textContent = (user.Role === 'admin') ? 'ADMIN' : 'USER';
+    badge.className = 'role-badge ' + (user.Role === 'admin' ? 'role-admin' : 'role-user');
+    if (user.Role !== 'admin') {
+      document.getElementById('formPanel').classList.add('hidden');
+    }
+    loadData();
+  }
+
+  async function logout() {
+    const token = getLocalToken();
+    if (token) {
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'logout', token: token })
+        });
+      } catch(e) {}
+    }
+    clearLocalSession();
+    location.reload();
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    const token = getLocalToken();
+    const user  = getLocalUser();
+    if (token && user) {
+      fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'getData', token: token })
+      }).then(r => r.json()).then(result => {
+        if (result.success) showApp(user);
+        else clearLocalSession();
+      }).catch(() => {});
+    }
+  });
+</script>
+</body>
+</html>
